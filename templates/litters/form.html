@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{% if portee %}Modifier portée{% else %}Nouvelle portée{% endif %} – MBC{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Accueil</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('portees_liste') }}">Portées</a></li>
+      <li class="breadcrumb-item active">{% if portee %}Modifier{% else %}Nouvelle portée{% endif %}</li>
+    </ol>
+  </nav>
+
+  <h1 class="h3 fw-bold mb-4">
+    {% if portee %}Modifier la portée {{ portee.numero_portee }}{% else %}Enregistrer une nouvelle portée{% endif %}
+  </h1>
+
+  <form method="post">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">N° de portée <span class="text-danger">*</span></label>
+            <input type="text" name="numero_portee" class="form-control" required
+                   value="{{ portee.numero_portee if portee else '' }}" placeholder="ex: MBC-P-2024-001">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Date de naissance <span class="text-danger">*</span></label>
+            <input type="date" name="date_naissance" class="form-control" required
+                   value="{{ portee.date_naissance.isoformat() if portee else '' }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Éleveur</label>
+            <select name="eleveur_id" class="form-select">
+              <option value="">— Non renseigné —</option>
+              {% for e in eleveurs %}
+                <option value="{{ e.id }}" {% if portee and portee.eleveur_id == e.id %}selected{% endif %}>
+                  {{ e.nom_complet }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Père <span class="text-danger">*</span></label>
+            <select name="pere_id" class="form-select" required>
+              <option value="">— Choisir le père —</option>
+              {% for m in males %}
+                <option value="{{ m.id }}" {% if portee and portee.pere_id == m.id %}selected{% endif %}>
+                  {{ m.nom }} ({{ m.numero_enregistrement }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Mère <span class="text-danger">*</span></label>
+            <select name="mere_id" class="form-select" required>
+              <option value="">— Choisir la mère —</option>
+              {% for f in femelles %}
+                <option value="{{ f.id }}" {% if portee and portee.mere_id == f.id %}selected{% endif %}>
+                  {{ f.nom }} ({{ f.numero_enregistrement }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">Total chiots nés</label>
+            <input type="number" name="nombre_chiots" class="form-control" min="0"
+                   value="{{ portee.nombre_chiots if portee else 0 }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">Dont mâles</label>
+            <input type="number" name="nombre_males" class="form-control" min="0"
+                   value="{{ portee.nombre_males if portee else 0 }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">Dont femelles</label>
+            <input type="number" name="nombre_femelles" class="form-control" min="0"
+                   value="{{ portee.nombre_femelles if portee else 0 }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">Chiots survivants</label>
+            <input type="number" name="nombre_survivants" class="form-control" min="0"
+                   value="{{ portee.nombre_survivants if portee else 0 }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Notes</label>
+            <textarea name="notes" class="form-control" rows="3">{{ portee.notes if portee else '' }}</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 justify-content-end">
+      <a href="{{ url_for('portees_liste') }}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-check-circle me-1"></i>
+        {% if portee %}Enregistrer les modifications{% else %}Créer la portée{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

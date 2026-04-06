@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}{% if chien %}Modifier {{ chien.nom }}{% else %}Nouveau chien{% endif %} – MBC{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Accueil</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('chiens_liste') }}">Registre</a></li>
+      <li class="breadcrumb-item active">{% if chien %}Modifier{% else %}Nouveau chien{% endif %}</li>
+    </ol>
+  </nav>
+
+  <h1 class="h3 fw-bold mb-4">
+    {% if chien %}Modifier : {{ chien.nom }}{% else %}Enregistrer un nouveau Boerboel{% endif %}
+  </h1>
+
+  <form method="post">
+    <div class="row g-4">
+      <!-- Identification -->
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white border-0 py-3">
+            <h6 class="fw-bold mb-0"><i class="bi bi-tag me-2 text-primary"></i>Identification</h6>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">N° d'enregistrement <span class="text-danger">*</span></label>
+              <input type="text" name="numero_enregistrement" class="form-control"
+                     value="{{ chien.numero_enregistrement if chien else '' }}" required
+                     placeholder="ex: MBC-2024-001">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Nom du chien <span class="text-danger">*</span></label>
+              <input type="text" name="nom" class="form-control"
+                     value="{{ chien.nom if chien else '' }}" required placeholder="Nom officiel">
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label small fw-semibold">Date de naissance <span class="text-danger">*</span></label>
+                <input type="date" name="date_naissance" class="form-control"
+                       value="{{ chien.date_naissance.isoformat() if chien else '' }}" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label small fw-semibold">Sexe <span class="text-danger">*</span></label>
+                <select name="sexe" class="form-select" required>
+                  <option value="">— Choisir —</option>
+                  <option value="M" {% if chien and chien.sexe == 'M' %}selected{% endif %}>Mâle</option>
+                  <option value="F" {% if chien and chien.sexe == 'F' %}selected{% endif %}>Femelle</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">N° de puce électronique</label>
+              <input type="text" name="numero_puce" class="form-control"
+                     value="{{ chien.numero_puce if chien else '' }}" placeholder="15 chiffres">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">N° de tatouage</label>
+              <input type="text" name="numero_tatouage" class="form-control"
+                     value="{{ chien.numero_tatouage if chien else '' }}">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Statut</label>
+              <select name="statut" class="form-select">
+                <option value="actif" {% if not chien or chien.statut == 'actif' %}selected{% endif %}>Actif</option>
+                <option value="decede" {% if chien and chien.statut == 'decede' %}selected{% endif %}>Décédé</option>
+                <option value="exporte" {% if chien and chien.statut == 'exporte' %}selected{% endif %}>Exporté</option>
+                <option value="retire" {% if chien and chien.statut == 'retire' %}selected{% endif %}>Retraité</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Morphologie -->
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-white border-0 py-3">
+            <h6 class="fw-bold mb-0"><i class="bi bi-palette me-2 text-success"></i>Morphologie</h6>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Couleur de robe</label>
+              <select name="couleur" class="form-select">
+                <option value="">— Non renseigné —</option>
+                {% set couleurs = ['Fauve', 'Fauve bringé', 'Roux', 'Roux bringé', 'Crème', 'Brun', 'Bringé', 'Dilué fauve', 'Dilué bringé'] %}
+                {% for c in couleurs %}
+                  <option value="{{ c }}" {% if chien and chien.couleur == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+                <option value="Autre" {% if chien and chien.couleur == 'Autre' %}selected{% endif %}>Autre</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Marques / Masque</label>
+              <input type="text" name="marques" class="form-control"
+                     value="{{ chien.marques if chien else '' }}" placeholder="ex: masque noir, taches blanches…">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Poids (kg)</label>
+              <input type="number" name="poids_kg" class="form-control" step="0.1" min="0" max="100"
+                     value="{{ chien.poids_kg if chien else '' }}" placeholder="ex: 45.5">
+            </div>
+          </div>
+        </div>
+
+        <!-- Généalogie -->
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white border-0 py-3">
+            <h6 class="fw-bold mb-0"><i class="bi bi-diagram-2 me-2 text-info"></i>Généalogie</h6>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Père</label>
+              <select name="pere_id" class="form-select">
+                <option value="">— Inconnu —</option>
+                {% for m in males %}
+                  <option value="{{ m.id }}" {% if chien and chien.pere_id == m.id %}selected{% endif %}>
+                    {{ m.nom }} ({{ m.numero_enregistrement }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Mère</label>
+              <select name="mere_id" class="form-select">
+                <option value="">— Inconnue —</option>
+                {% for f in femelles %}
+                  <option value="{{ f.id }}" {% if chien and chien.mere_id == f.id %}selected{% endif %}>
+                    {{ f.nom }} ({{ f.numero_enregistrement }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Propriétaire / Éleveur -->
+      <div class="col-12">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white border-0 py-3">
+            <h6 class="fw-bold mb-0"><i class="bi bi-person me-2 text-warning"></i>Propriétaire & Éleveur</h6>
+          </div>
+          <div class="card-body row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Propriétaire actuel</label>
+              <select name="proprietaire_id" class="form-select">
+                <option value="">— Non renseigné —</option>
+                {% for p in proprietaires %}
+                  <option value="{{ p.id }}" {% if chien and chien.proprietaire_id == p.id %}selected{% endif %}>
+                    {{ p.nom_complet }} ({{ p.numero_membre }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Éleveur</label>
+              <select name="eleveur_id" class="form-select">
+                <option value="">— Non renseigné —</option>
+                {% for p in proprietaires %}
+                  <option value="{{ p.id }}" {% if chien and chien.eleveur_id == p.id %}selected{% endif %}>
+                    {{ p.nom_complet }} ({{ p.numero_membre }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="col-12">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <label class="form-label small fw-semibold"><i class="bi bi-sticky me-1"></i>Notes</label>
+            <textarea name="notes" class="form-control" rows="3"
+                      placeholder="Observations particulières…">{{ chien.notes if chien else '' }}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boutons -->
+      <div class="col-12 d-flex gap-2 justify-content-end">
+        <a href="{{ url_for('chiens_liste') }}" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-check-circle me-1"></i>
+          {% if chien %}Enregistrer les modifications{% else %}Créer la fiche{% endif %}
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

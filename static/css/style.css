@@ -1,0 +1,155 @@
+/* ── Madagascar Boerboel Club — Styles ────────────────────────────────────── */
+
+:root {
+  --mbc-primary: #1a5276;
+  --mbc-accent:  #c0392b;
+  --mbc-gold:    #d4ac0d;
+  --mbc-bg:      #f4f6f9;
+}
+
+body {
+  background-color: var(--mbc-bg);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* ── Navbar ─────────────────────────────────────────────────────────────── */
+.navbar.bg-primary {
+  background-color: var(--mbc-primary) !important;
+}
+
+/* ── Cards ──────────────────────────────────────────────────────────────── */
+.card {
+  border-radius: 10px;
+}
+
+/* ── Stats dashboard ────────────────────────────────────────────────────── */
+.stat-card {
+  border-radius: 10px;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,.10) !important;
+}
+.stat-icon {
+  font-size: 1.8rem;
+  margin-bottom: .25rem;
+}
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.stat-label {
+  font-size: .78rem;
+  color: #6c757d;
+  margin-top: .2rem;
+}
+
+/* ── Buttons xs ─────────────────────────────────────────────────────────── */
+.btn-xs {
+  padding: .2rem .45rem;
+  font-size: .78rem;
+  line-height: 1.4;
+  border-radius: .3rem;
+}
+
+/* ── Tables ─────────────────────────────────────────────────────────────── */
+.table th {
+  font-size: .8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: #6c757d;
+}
+
+/* ── Breadcrumbs ────────────────────────────────────────────────────────── */
+.breadcrumb {
+  background: transparent;
+  padding: 0;
+  margin: 0;
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+.footer {
+  font-size: .82rem;
+}
+
+/* ── Pedigree tree ──────────────────────────────────────────────────────── */
+.pedigree-scroll {
+  overflow-x: auto;
+  min-height: 320px;
+}
+
+.pedigree-tree {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0;
+}
+
+/* Génération container */
+.ped-gen {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  min-width: 200px;
+  padding: 0 6px;
+}
+
+/* Carte d'un ancêtre */
+.ped-node {
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 4px 0;
+  font-size: .78rem;
+  line-height: 1.35;
+  border: 1.5px solid transparent;
+  position: relative;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: box-shadow .15s;
+}
+.ped-node:hover {
+  box-shadow: 0 3px 10px rgba(0,0,0,.15);
+}
+.ped-node.male {
+  background: #dbeafe;
+  border-color: #3b82f6;
+}
+.ped-node.female {
+  background: #fce7f3;
+  border-color: #ec4899;
+}
+.ped-node.unknown {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+  color: #6b7280;
+  font-style: italic;
+}
+.ped-node .ped-name {
+  font-weight: 700;
+  display: block;
+}
+.ped-node .ped-num {
+  color: #6b7280;
+  font-size: .7rem;
+}
+.ped-node .ped-dob {
+  color: #6b7280;
+  font-size: .7rem;
+}
+
+/* Vertical connector lines via pseudo elements — simplified SVG approach */
+.ped-connector {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 576px) {
+  .stat-value { font-size: 1.5rem; }
+  .ped-gen { min-width: 150px; }
+  .ped-node { font-size: .72rem; padding: 6px 8px; }
+}

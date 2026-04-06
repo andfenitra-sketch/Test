@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Portées – MBC{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mt-4 mb-4">
+  <h1 class="h3 fw-bold mb-0">Portées enregistrées</h1>
+  <a href="{{ url_for('portee_nouvelle') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-circle me-1"></i>Nouvelle portée
+  </a>
+</div>
+
+{% if portees %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3">N° Portée</th>
+            <th>Date de naissance</th>
+            <th>Père</th>
+            <th>Mère</th>
+            <th>Éleveur</th>
+            <th class="text-center">Chiots</th>
+            <th class="text-center">Survivants</th>
+            <th class="text-end pe-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for portee in portees %}
+          <tr>
+            <td class="ps-3"><code class="small">{{ portee.numero_portee }}</code></td>
+            <td class="small">{{ portee.date_naissance | date_fr }}</td>
+            <td class="small">
+              <a href="{{ url_for('chien_detail', chien_id=portee.pere.id) }}" class="text-decoration-none">
+                {{ portee.pere.nom }}
+              </a>
+            </td>
+            <td class="small">
+              <a href="{{ url_for('chien_detail', chien_id=portee.mere.id) }}" class="text-decoration-none">
+                {{ portee.mere.nom }}
+              </a>
+            </td>
+            <td class="small">{{ portee.eleveur.nom_complet if portee.eleveur else '—' }}</td>
+            <td class="text-center small">
+              <span class="badge bg-primary">{{ portee.nombre_males }}M</span>
+              <span class="badge bg-danger ms-1">{{ portee.nombre_femelles }}F</span>
+            </td>
+            <td class="text-center small fw-semibold">{{ portee.nombre_survivants }}</td>
+            <td class="text-end pe-3">
+              <a href="{{ url_for('portee_detail', portee_id=portee.id) }}" class="btn btn-outline-secondary btn-xs me-1">
+                <i class="bi bi-eye"></i>
+              </a>
+              <a href="{{ url_for('portee_modifier', portee_id=portee.id) }}" class="btn btn-outline-primary btn-xs">
+                <i class="bi bi-pencil"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-footer bg-white small text-muted py-2 px-3">
+    {{ portees | length }} portée{{ 's' if portees | length > 1 else '' }}
+  </div>
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <i class="bi bi-collection display-4 d-block mb-3"></i>
+  <p>Aucune portée enregistrée.</p>
+  <a href="{{ url_for('portee_nouvelle') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-circle me-1"></i>Enregistrer la première portée
+  </a>
+</div>
+{% endif %}
+{% endblock %}

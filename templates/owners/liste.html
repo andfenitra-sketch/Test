@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Membres – MBC{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mt-4 mb-4">
+  <h1 class="h3 fw-bold mb-0">Membres du club</h1>
+  <a href="{{ url_for('membre_nouveau') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-circle me-1"></i>Nouveau membre
+  </a>
+</div>
+
+<!-- Filtres -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <input type="text" name="q" class="form-control form-control-sm"
+               placeholder="Rechercher par nom, prénom ou N° membre…" value="{{ q }}">
+      </div>
+      <div class="col-md-3">
+        <select name="eleveur" class="form-select form-select-sm">
+          <option value="">Tous les membres</option>
+          <option value="1" {% if eleveur == '1' %}selected{% endif %}>Éleveurs uniquement</option>
+        </select>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary btn-sm"><i class="bi bi-search"></i> Filtrer</button>
+        <a href="{{ url_for('membres_liste') }}" class="btn btn-outline-secondary btn-sm ms-1"><i class="bi bi-x-circle"></i></a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if membres %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3">N° Membre</th>
+            <th>Nom</th>
+            <th>Ville / Région</th>
+            <th>Contact</th>
+            <th class="text-center">Chiens</th>
+            <th class="text-center">Rôle</th>
+            <th class="text-end pe-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in membres %}
+          <tr>
+            <td class="ps-3"><code class="small">{{ m.numero_membre }}</code></td>
+            <td>
+              <a href="{{ url_for('membre_detail', membre_id=m.id) }}" class="text-decoration-none fw-semibold">
+                {{ m.nom_complet }}
+              </a>
+            </td>
+            <td class="small">{{ m.ville or '—' }}{% if m.region %} / {{ m.region }}{% endif %}</td>
+            <td class="small">
+              {% if m.telephone %}<div><i class="bi bi-telephone me-1 text-muted"></i>{{ m.telephone }}</div>{% endif %}
+              {% if m.email %}<div><i class="bi bi-envelope me-1 text-muted"></i>{{ m.email }}</div>{% endif %}
+            </td>
+            <td class="text-center small">{{ m.chiens_proprietaire | length }}</td>
+            <td class="text-center">
+              {% if m.est_eleveur %}
+                <span class="badge bg-success">Éleveur</span>
+              {% else %}
+                <span class="badge bg-secondary">Propriétaire</span>
+              {% endif %}
+            </td>
+            <td class="text-end pe-3">
+              <a href="{{ url_for('membre_detail', membre_id=m.id) }}" class="btn btn-outline-secondary btn-xs me-1">
+                <i class="bi bi-eye"></i>
+              </a>
+              <a href="{{ url_for('membre_modifier', membre_id=m.id) }}" class="btn btn-outline-primary btn-xs">
+                <i class="bi bi-pencil"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-footer bg-white small text-muted py-2 px-3">
+    {{ membres | length }} membre{{ 's' if membres | length > 1 else '' }}
+  </div>
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <i class="bi bi-people display-4 d-block mb-3"></i>
+  <p>Aucun membre trouvé.</p>
+  <a href="{{ url_for('membre_nouveau') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-circle me-1"></i>Ajouter un membre
+  </a>
+</div>
+{% endif %}
+{% endblock %}

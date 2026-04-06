@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}{{ chien.nom }} – MBC{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Accueil</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('chiens_liste') }}">Registre</a></li>
+      <li class="breadcrumb-item active">{{ chien.nom }}</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">
+        {{ chien.nom }}
+        <span class="badge bg-{{ 'primary' if chien.sexe == 'M' else 'danger' }} align-middle ms-2 fs-6">
+          <i class="bi bi-gender-{{ 'male' if chien.sexe == 'M' else 'female' }}"></i>
+        </span>
+        <span class="badge bg-{{ chien.statut_badge }} align-middle fs-6">{{ chien.statut | statut_fr }}</span>
+      </h1>
+      <code class="text-muted">{{ chien.numero_enregistrement }}</code>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('chien_pedigree', chien_id=chien.id) }}" class="btn btn-outline-info btn-sm">
+        <i class="bi bi-diagram-3 me-1"></i>Arbre pedigree
+      </a>
+      <a href="{{ url_for('chien_modifier', chien_id=chien.id) }}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-pencil me-1"></i>Modifier
+      </a>
+      <form method="post" action="{{ url_for('chien_supprimer', chien_id=chien.id) }}" class="d-inline"
+            onsubmit="return confirm('Supprimer définitivement {{ chien.nom }} ?')">
+        <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i>Supprimer</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Informations principales -->
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 py-3">
+          <h6 class="fw-bold mb-0"><i class="bi bi-info-circle me-2 text-primary"></i>Identification</h6>
+        </div>
+        <div class="card-body">
+          <dl class="row mb-0 small">
+            <dt class="col-sm-5 text-muted">N° enregistrement</dt>
+            <dd class="col-sm-7"><code>{{ chien.numero_enregistrement }}</code></dd>
+
+            <dt class="col-sm-5 text-muted">N° puce</dt>
+            <dd class="col-sm-7">{{ chien.numero_puce or '—' }}</dd>
+
+            <dt class="col-sm-5 text-muted">N° tatouage</dt>
+            <dd class="col-sm-7">{{ chien.numero_tatouage or '—' }}</dd>
+
+            <dt class="col-sm-5 text-muted">Sexe</dt>
+            <dd class="col-sm-7">{{ chien.sexe_libelle }}</dd>
+
+            <dt class="col-sm-5 text-muted">Date de naissance</dt>
+            <dd class="col-sm-7">{{ chien.date_naissance | date_fr }}</dd>
+
+            <dt class="col-sm-5 text-muted">Âge</dt>
+            <dd class="col-sm-7">{{ chien.age }}</dd>
+
+            <dt class="col-sm-5 text-muted">Couleur</dt>
+            <dd class="col-sm-7">{{ chien.couleur or '—' }}</dd>
+
+            <dt class="col-sm-5 text-muted">Marques</dt>
+            <dd class="col-sm-7">{{ chien.marques or '—' }}</dd>
+
+            <dt class="col-sm-5 text-muted">Poids</dt>
+            <dd class="col-sm-7">{{ ('%.1f kg' % chien.poids_kg) if chien.poids_kg else '—' }}</dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Généalogie -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 py-3">
+          <h6 class="fw-bold mb-0"><i class="bi bi-diagram-2 me-2 text-success"></i>Généalogie directe</h6>
+        </div>
+        <div class="card-body small">
+          <div class="mb-2">
+            <span class="text-muted">Père :</span>
+            {% if chien.pere %}
+              <a href="{{ url_for('chien_detail', chien_id=chien.pere.id) }}" class="ms-2 fw-semibold text-decoration-none">
+                {{ chien.pere.nom }}
+              </a>
+              <code class="ms-1 text-muted">{{ chien.pere.numero_enregistrement }}</code>
+            {% else %}
+              <span class="ms-2 text-muted fst-italic">Inconnu</span>
+            {% endif %}
+          </div>
+          <div class="mb-2">
+            <span class="text-muted">Mère :</span>
+            {% if chien.mere %}
+              <a href="{{ url_for('chien_detail', chien_id=chien.mere.id) }}" class="ms-2 fw-semibold text-decoration-none">
+                {{ chien.mere.nom }}
+              </a>
+              <code class="ms-1 text-muted">{{ chien.mere.numero_enregistrement }}</code>
+            {% else %}
+              <span class="ms-2 text-muted fst-italic">Inconnue</span>
+            {% endif %}
+          </div>
+          {% if chien.portee %}
+          <div>
+            <span class="text-muted">Portée :</span>
+            <a href="{{ url_for('portee_detail', portee_id=chien.portee.id) }}" class="ms-2 text-decoration-none">
+              {{ chien.portee.numero_portee }}
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Propriétaire / Éleveur -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+          <h6 class="fw-bold mb-0"><i class="bi bi-person me-2 text-warning"></i>Propriétaire & Éleveur</h6>
+        </div>
+        <div class="card-body small">
+          <div class="mb-2">
+            <span class="text-muted">Propriétaire :</span>
+            {% if chien.proprietaire %}
+              <a href="{{ url_for('membre_detail', membre_id=chien.proprietaire.id) }}" class="ms-2 fw-semibold text-decoration-none">
+                {{ chien.proprietaire.nom_complet }}
+              </a>
+            {% else %}
+              <span class="ms-2 text-muted fst-italic">Non renseigné</span>
+            {% endif %}
+          </div>
+          <div>
+            <span class="text-muted">Éleveur :</span>
+            {% if chien.eleveur %}
+              <a href="{{ url_for('membre_detail', membre_id=chien.eleveur.id) }}" class="ms-2 fw-semibold text-decoration-none">
+                {{ chien.eleveur.nom_complet }}
+              </a>
+            {% else %}
+              <span class="ms-2 text-muted fst-italic">Non renseigné</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Santé + Titres -->
+    <div class="col-lg-7">
+      <!-- Dossier Santé -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 d-flex align-items-center justify-content-between py-3">
+          <h6 class="fw-bold mb-0"><i class="bi bi-heart-pulse me-2 text-danger"></i>Dossier Santé</h6>
+          <a href="{{ url_for('sante_nouveau', chien_id=chien.id) }}" class="btn btn-outline-danger btn-xs btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Ajouter
+          </a>
+        </div>
+        <div class="card-body p-0">
+          {% if chien.dossiers_sante %}
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-3">Date</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Résultat</th>
+                    <th>Prochain RV</th>
+                    <th class="pe-3"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for acte in chien.dossiers_sante | sort(attribute='date', reverse=True) %}
+                  <tr>
+                    <td class="ps-3 small">{{ acte.date | date_fr }}</td>
+                    <td><span class="badge bg-{{ acte.type_badge }}">{{ acte.type_libelle }}</span></td>
+                    <td class="small">{{ acte.description }}</td>
+                    <td class="small">{{ acte.resultat or '—' }}</td>
+                    <td class="small {% if acte.prochaine_echeance and acte.prochaine_echeance <= today %}text-danger fw-bold{% endif %}">
+                      {{ acte.prochaine_echeance | date_fr if acte.prochaine_echeance else '—' }}
+                    </td>
+                    <td class="pe-3">
+                      <form method="post" action="{{ url_for('sante_supprimer', acte_id=acte.id) }}"
+                            onsubmit="return confirm('Supprimer cet acte ?')">
+                        <button class="btn btn-outline-danger btn-xs" title="Supprimer"><i class="bi bi-trash"></i></button>
+                      </form>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-muted small p-3 mb-0">Aucun acte de santé enregistré.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Titres & Distinctions -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 d-flex align-items-center justify-content-between py-3">
+          <h6 class="fw-bold mb-0"><i class="bi bi-trophy me-2 text-warning"></i>Titres & Distinctions</h6>
+          <a href="{{ url_for('titre_nouveau', chien_id=chien.id) }}" class="btn btn-outline-warning btn-xs btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Ajouter
+          </a>
+        </div>
+        <div class="card-body p-0">
+          {% if chien.titres %}
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-3">Date</th>
+                    <th>Titre</th>
+                    <th>Événement</th>
+                    <th>Juge</th>
+                    <th class="pe-3"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for titre in chien.titres | sort(attribute='date', reverse=True) %}
+                  <tr>
+                    <td class="ps-3 small">{{ titre.date | date_fr }}</td>
+                    <td class="fw-semibold small">{{ titre.titre }}</td>
+                    <td class="small">{{ titre.evenement or '—' }}</td>
+                    <td class="small">{{ titre.juge or '—' }}</td>
+                    <td class="pe-3">
+                      <form method="post" action="{{ url_for('titre_supprimer', titre_id=titre.id) }}"
+                            onsubmit="return confirm('Supprimer ce titre ?')">
+                        <button class="btn btn-outline-danger btn-xs" title="Supprimer"><i class="bi bi-trash"></i></button>
+                      </form>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-muted small p-3 mb-0">Aucun titre enregistré.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if chien.notes %}
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+          <h6 class="fw-bold mb-0"><i class="bi bi-sticky me-2 text-secondary"></i>Notes</h6>
+        </div>
+        <div class="card-body small">{{ chien.notes }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

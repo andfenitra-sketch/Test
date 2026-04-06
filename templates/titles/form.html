@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Titre – {{ chien.nom }} – MBC{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Accueil</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('chiens_liste') }}">Registre</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('chien_detail', chien_id=chien.id) }}">{{ chien.nom }}</a></li>
+      <li class="breadcrumb-item active">Nouveau titre</li>
+    </ol>
+  </nav>
+
+  <h1 class="h3 fw-bold mb-4">Enregistrer un titre — <em>{{ chien.nom }}</em></h1>
+
+  <form method="post">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Date <span class="text-danger">*</span></label>
+            <input type="date" name="date" class="form-control" required>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label small fw-semibold">Titre obtenu <span class="text-danger">*</span></label>
+            <input type="text" name="titre" class="form-control" required
+                   placeholder="ex: Champion Madagascar, CACIB, Excellent, Très Bon…">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Événement / Exposition</label>
+            <input type="text" name="evenement" class="form-control" placeholder="Nom de l'exposition">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Lieu</label>
+            <input type="text" name="lieu" class="form-control" placeholder="ex: Antananarivo">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Juge</label>
+            <input type="text" name="juge" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Organisation</label>
+            <input type="text" name="organisation" class="form-control" placeholder="ex: MBC, FCI, SABBS…">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Notes</label>
+            <textarea name="notes" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 justify-content-end">
+      <a href="{{ url_for('chien_detail', chien_id=chien.id) }}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-warning">
+        <i class="bi bi-trophy me-1"></i>Enregistrer le titre
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

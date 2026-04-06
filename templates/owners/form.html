@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{% if membre %}Modifier membre{% else %}Nouveau membre{% endif %} – MBC{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Accueil</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('membres_liste') }}">Membres</a></li>
+      <li class="breadcrumb-item active">{% if membre %}Modifier{% else %}Nouveau membre{% endif %}</li>
+    </ol>
+  </nav>
+
+  <h1 class="h3 fw-bold mb-4">
+    {% if membre %}Modifier : {{ membre.nom_complet }}{% else %}Inscrire un nouveau membre{% endif %}
+  </h1>
+
+  <form method="post">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">N° de membre <span class="text-danger">*</span></label>
+            <input type="text" name="numero_membre" class="form-control" required
+                   value="{{ membre.numero_membre if membre else '' }}" placeholder="ex: MBC-2024-001">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Nom <span class="text-danger">*</span></label>
+            <input type="text" name="nom" class="form-control" required
+                   value="{{ membre.nom if membre else '' }}" placeholder="Nom de famille">
+          </div>
+          <div class="col-md-5">
+            <label class="form-label small fw-semibold">Prénom <span class="text-danger">*</span></label>
+            <input type="text" name="prenom" class="form-control" required
+                   value="{{ membre.prenom if membre else '' }}" placeholder="Prénom">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Email</label>
+            <input type="email" name="email" class="form-control"
+                   value="{{ membre.email if membre else '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Téléphone</label>
+            <input type="text" name="telephone" class="form-control"
+                   value="{{ membre.telephone if membre else '' }}" placeholder="ex: +261 34 00 000 00">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Adresse</label>
+            <input type="text" name="adresse" class="form-control"
+                   value="{{ membre.adresse if membre else '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Ville</label>
+            <input type="text" name="ville" class="form-control"
+                   value="{{ membre.ville if membre else '' }}" placeholder="ex: Antananarivo">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Région</label>
+            <select name="region" class="form-select">
+              <option value="">— Choisir —</option>
+              {% set regions = [
+                'Analamanga', 'Vakinankaratra', 'Itasy', 'Bongolava',
+                'Haute Matsiatra', 'Amoron\'i Mania', 'Vatovavy', 'Fitovinany',
+                'Ihorombe', 'Atsimo-Atsinanana', 'Atsinanana', 'Analanjirofo',
+                'Alaotra-Mangoro', 'Boeny', 'Sofia', 'Betsiboka', 'Melaky',
+                'Atsimo-Andrefana', 'Androy', 'Anosy', 'Menabe', 'Diana', 'Sava'
+              ] %}
+              {% for r in regions %}
+                <option value="{{ r }}" {% if membre and membre.region == r %}selected{% endif %}>{{ r }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Date d'adhésion</label>
+            <input type="date" name="date_adhesion" class="form-control"
+                   value="{{ membre.date_adhesion.isoformat() if membre else '' }}">
+          </div>
+          <div class="col-md-4 d-flex align-items-end">
+            <div class="form-check mb-2">
+              <input type="checkbox" name="est_eleveur" class="form-check-input" id="est_eleveur"
+                     {% if membre and membre.est_eleveur %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="est_eleveur">Est éleveur agréé MBC</label>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Notes</label>
+            <textarea name="notes" class="form-control" rows="3">{{ membre.notes if membre else '' }}</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 justify-content-end">
+      <a href="{{ url_for('membres_liste') }}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-check-circle me-1"></i>
+        {% if membre %}Enregistrer les modifications{% else %}Créer le membre{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

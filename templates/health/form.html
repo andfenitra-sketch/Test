@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Acte de santé – {{ chien.nom }} – MBC{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Accueil</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('chiens_liste') }}">Registre</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('chien_detail', chien_id=chien.id) }}">{{ chien.nom }}</a></li>
+      <li class="breadcrumb-item active">Nouvel acte de santé</li>
+    </ol>
+  </nav>
+
+  <h1 class="h3 fw-bold mb-4">Enregistrer un acte de santé — <em>{{ chien.nom }}</em></h1>
+
+  <form method="post">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Date <span class="text-danger">*</span></label>
+            <input type="date" name="date" class="form-control" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Type d'acte <span class="text-danger">*</span></label>
+            <select name="type_acte" class="form-select" required>
+              <option value="">— Choisir —</option>
+              <option value="vaccination">Vaccination</option>
+              <option value="test_genetique">Test génétique</option>
+              <option value="examen">Examen vétérinaire</option>
+              <option value="traitement">Traitement</option>
+              <option value="radiographie">Radiographie (hanches/coudes)</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Vétérinaire</label>
+            <input type="text" name="veterinaire" class="form-control" placeholder="Nom du vétérinaire">
+          </div>
+          <div class="col-md-8">
+            <label class="form-label small fw-semibold">Description <span class="text-danger">*</span></label>
+            <input type="text" name="description" class="form-control" required
+                   placeholder="ex: Vaccin rage + CHPPi, Dysplasie hanches OFA…">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Résultat</label>
+            <input type="text" name="resultat" class="form-control" placeholder="ex: Excellent, Bon, OFA Good…">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Prochaine échéance</label>
+            <input type="date" name="prochaine_echeance" class="form-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Notes</label>
+            <textarea name="notes" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 justify-content-end">
+      <a href="{{ url_for('chien_detail', chien_id=chien.id) }}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-danger">
+        <i class="bi bi-heart-pulse me-1"></i>Enregistrer l'acte
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
