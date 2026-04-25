@@ -4,12 +4,18 @@ from datetime import date, timedelta
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, abort
 from models import db, Chien, Proprietaire, Portee, DossierSante, Titre
 
+def _get_db_url(instance_path):
+    url = os.environ.get("DATABASE_URL", f"sqlite:///{os.path.join(instance_path, 'boerboel.db')}")
+    # Render/Heroku fournissent postgres:// mais SQLAlchemy requiert postgresql://
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql://", 1)
+    return url
+
+
 def create_app():
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "mbc-madagascar-boerboel-2024")
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-        "DATABASE_URL", f"sqlite:///{os.path.join(app.instance_path, 'boerboel.db')}"
-    )
+    app.config["SQLALCHEMY_DATABASE_URI"] = _get_db_url(app.instance_path)
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["UPLOAD_FOLDER"] = os.path.join(app.static_folder, "img", "chiens")
 
@@ -358,4 +364,5 @@ def create_app():
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    debug = os.environ.get("FLASK_ENV") != "production"
+    app.run(debug=debug, port=int(os.environ.get("PORT", 5000)))
