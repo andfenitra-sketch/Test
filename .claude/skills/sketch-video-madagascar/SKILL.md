@@ -14,6 +14,7 @@ Ce skill reproduit la démarche mise au point avec l'utilisateur (épisode pilot
 - **Tout le monde doit avoir le type malgache des Hautes Terres**, pas « africain continental ». Il l'a corrigé explicitement : l'écrire dans chaque prompt vidéo.
 - **Il ne sourit jamais en montrant les dents** : sourire bouche fermée, rictus. Seedance l'oublie souvent (constaté sur les deux versions pilotes) : le répéter dans chaque plan du prompt et le signaler à l'utilisateur si ça arrive quand même.
 - **Sous-titres obligatoires.**
+- Publication : **Facebook** (format vertical 9:16, Reels). L'utilisateur **valide chaque vidéo avant publication** : livre toujours le lien et une proposition de légende Facebook (2–3 lignes en français, quelques hashtags #Madagascar #Gasy #humour), puis attends son « ok » ; ne publie jamais rien toi-même.
 - Il a dit « autorise toutes les prochaines validations » pendant le pilote. Une nouvelle vidéo coûte quand même des crédits : présente le script et le coût en un seul message, puis lance sans attendre s'il a déjà dit de ne pas lui demander. Dans le doute, une seule question courte.
 
 ## Ressources fixes (Higgsfield)
