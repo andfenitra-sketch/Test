@@ -107,8 +107,11 @@ def ff(args_in, af, data=None):
 
 
 def load(path, a, b):
-    """Phrase a..b of a TTS take, with its edge silences removed (Whisper word ends run long)."""
-    return ff(["-i", path], f"atrim={max(a,0):.3f}:{b:.3f},asetpts=N/SR/TB,{TRIM}")
+    """Phrase a..b of a TTS take, with its edge silences removed (Whisper word ends run long).
+    Falls back to the untrimmed cut when trimming eats the phrase (short or quiet words like « toi »)."""
+    raw = ff(["-i", path], f"atrim={max(a,0):.3f}:{b:.3f},asetpts=N/SR/TB")
+    cut = ff(["-i", path], f"atrim={max(a,0):.3f}:{b:.3f},asetpts=N/SR/TB,{TRIM}")
+    return cut if len(cut) >= 0.4 * len(raw) else raw
 
 
 def speed(x, tempo):

@@ -29,7 +29,7 @@ Ce skill reproduit la démarche mise au point avec l'utilisateur (épisode pilot
 ## Contraintes techniques de l'environnement
 
 - Depuis le conteneur Claude Code, `upload.higgsfield.ai` et les CDN `cloudfront` sont **bloqués** : tout téléchargement, montage, upload se fait **dans `sandbox_exec`** (sandbox Higgsfield, avec ffmpeg, faster-whisper, numpy). Claude ne peut pas voir les vidéos autrement qu'en extrayant des images dans la sandbox et en les renvoyant via `image_paths`.
-- `sandbox_exec` coupe à 60 s par défaut (max 120) : Whisper `medium` sur plusieurs fichiers → `background: true`, puis relire le log.
+- `sandbox_exec` : en pratique tout appel au premier plan est coupé vers 60 s côté client, même avec `timeout_seconds: 120`. Tout ce qui peut dépasser ~45 s (Whisper `medium`, `sync_voice.py`, rendus ffmpeg, sous-titres) → `background: true`, puis des relectures courtes du log (`cat ~/.bg/<id>.exit; tail ~/.bg/<id>.log`). Jamais de boucle `sleep` d'attente dans un appel.
 - Les fichiers sous `/home/user` de la sandbox survivent ~24 h, mais une sandbox neuve (`sandbox_created: true`) peut apparaître : re-télécharger ce qui manque.
 - Upload d'un fichier produit dans la sandbox : `media_upload` **avant**, puis `curl -f -X PUT -H 'Content-Type: video/mp4' --upload-file … '<upload_url>'` dans la sandbox, puis `media_confirm` après HTTP 200.
 
